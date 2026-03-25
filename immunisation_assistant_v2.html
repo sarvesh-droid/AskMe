@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Immunisation Field Assistant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --teal: #0d9488;
+  --teal-dark: #0f766e;
+  --teal-light: #ccfbf1;
+  --teal-xlight: #f0fdf9;
+  --amber: #f59e0b;
+  --amber-light: #fef3c7;
+  --slate: #1e293b;
+  --slate-mid: #475569;
+  --slate-light: #94a3b8;
+  --border: #e2e8f0;
+  --white: #ffffff;
+  --red: #ef4444;
+  --green: #22c55e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  font-family: 'Nunito Sans', sans-serif;
+  background: var(--teal-xlight);
+  overflow: hidden;
+}
+
+/* ── APP SHELL ── */
+.app {
+  height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  box-shadow: 0 0 40px rgba(0,0,0,0.08);
+  position: relative;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #0f766e, #0d9488 70%, #14b8a6);
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.header-logo {
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+.header-info { flex: 1; min-width: 0; }
+.header-info h1 {
+  font-family: 'Nunito', sans-serif;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-info p {
+  color: rgba(255,255,255,0.72);
+  font-size: 10.5px;
+  font-weight: 500;
+  margin-top: 1px;
+}
+.topics-btn {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Nunito Sans', sans-serif;
+  padding: 5px 11px;
+  border-radius: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 5px;
+  transition: background 0.15s;
+}
+.topics-btn:hover { background: rgba(255,255,255,0.28); }
+
+/* ── CHAT AREA ── */
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* ── MESSAGES ── */
+.msg {
+  display: flex;
+  gap: 8px;
+  animation: popIn 0.25s ease;
+  align-items: flex-end;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.msg.user { flex-direction: row-reverse; }
+
+.avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.msg.bot .avatar  { background: var(--teal-light); }
+.msg.user .avatar { background: var(--amber-light); }
+
+.bubble {
+  max-width: 82%;
+  padding: 10px 13px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--slate);
+  word-break: break-word;
+}
+.msg.bot  .bubble {
+  background: var(--teal-xlight);
+  border: 1px solid #d1fae5;
+  border-radius: 16px 16px 16px 4px;
+}
+.msg.user .bubble {
+  background: var(--teal-dark);
+  color: white;
+  border-radius: 16px 16px 4px 16px;
+}
+
+.bubble b { font-weight: 700; }
+.bubble ul, .bubble ol { padding-left: 18px; margin: 5px 0; }
+.bubble li { margin-bottom: 3px; }
+.bubble .tip {
+  background: var(--amber-light);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #78350f;
+}
+.bubble .tip b { color: #92400e; }
+
+/* ── YES/NO + FOLLOW-UP CHIPS ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.chip {
+  background: white;
+  border: 1.5px solid #a7f3d0;
+  color: var(--teal-dark);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Nunito Sans', sans-serif;
+  padding: 6px 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1;
+}
+.chip:hover, .chip:active { background: var(--teal-dark); color: white; border-color: var(--teal-dark); }
+.chip.yes { background: #dcfce7; border-color: #86efac; color: #166534; }
+.chip.no  { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.chip.yes:hover { background: #16a34a; color: white; border-color: #16a34a; }
+.chip.no:hover  { background: #dc2626; color: white; border-color: #dc2626; }
+
+/* ── TYPING ── */
+.typing-row { display: flex; gap: 8px; align-items: flex-end; }
+.typing-bubble {
+  background: var(--teal-xlight);
+  border: 1px solid #d1fae5;
+  border-radius: 16px 16px 16px 4px;
+  padding: 11px 14px;
+  display: flex; gap: 4px;
+}
+.typing-bubble span {
+  width: 7px; height: 7px;
+  background: var(--teal);
+  border-radius: 50%;
+  animation: bounce 1s infinite;
+  display: block;
+}
+.typing-bubble span:nth-child(2) { animation-delay: 0.18s; }
+.typing-bubble span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+/* ── PROGRESS BAR ── */
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), #14b8a6);
+  width: 0%;
+  transition: width 0.4s ease;
+}
+
+/* ── INPUT AREA ── */
+.input-area {
+  background: white;
+  border-top: 1px solid var(--border);
+  padding: 10px 12px 14px;
+  flex-shrink: 0;
+}
+.input-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+textarea#inp {
+  flex: 1;
+  min-height: 40px;
+  max-height: 96px;
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 10px 16px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  color: var(--slate);
+  resize: none;
+  outline: none;
+  line-height: 1.4;
+  transition: border-color 0.2s;
+  background: var(--teal-xlight);
+}
+textarea#inp:focus { border-color: var(--teal); background: white; }
+textarea#inp::placeholder { color: var(--slate-light); }
+.send-btn {
+  width: 40px; height: 40px;
+  background: var(--teal-dark);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.1s;
+}
+.send-btn:hover  { background: var(--teal); }
+.send-btn:active { transform: scale(0.93); }
+.send-btn svg { width: 17px; height: 17px; fill: white; }
+
+/* ── TOPICS DRAWER ── */
+.drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+.drawer {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: white;
+  border-radius: 20px 20px 0 0;
+  z-index: 60;
+  padding: 0 0 24px;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(.32,.72,0,1);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.drawer.open { transform: translateY(0); }
+.drawer-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 16px;
+}
+.drawer-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--slate);
+  padding: 0 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.topic-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--teal-xlight);
+  transition: background 0.15s;
+}
+.topic-item:hover, .topic-item:active { background: var(--teal-xlight); }
+.topic-emoji { font-size: 24px; flex-shrink: 0; }
+.topic-text h3 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--slate);
+  line-height: 1.3;
+}
+.topic-text p {
+  font-size: 12px;
+  color: var(--slate-light);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.topic-arrow { margin-left: auto; color: var(--teal); font-size: 16px; flex-shrink: 0; }
+
+/* ── ERROR TOAST ── */
+.toast {
+  position: absolute;
+  top: 80px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--red);
+  color: white;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 20px;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">💉</div>
+    <div class="header-info">
+      <h1>Immunisation Assistant</h1>
+      <p>C21 Field Job Aid · NIS India</p>
+    </div>
+    <button class="topics-btn" onclick="toggleDrawer(true)">
+      📚 Topics
+    </button>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <!-- Chat -->
+  <div class="chat-area" id="chat"></div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-row">
+      <textarea id="inp" placeholder="Ask anything about immunisation…" rows="1"
+        onkeydown="handleKey(event)" oninput="resize(this)"></textarea>
+      <button class="send-btn" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Topics Drawer -->
+  <div class="drawer-overlay" id="overlay" onclick="toggleDrawer(false)"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title">📚 What can I help you with?</div>
+    <div id="topicList"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Connection error. Try again.</div>
+</div>
+
+<script>
+// ── TOPICS ──
+const TOPICS = [
+  { e:"🧬", t:"Immunisation Basics",      d:"Vaccine types, herd immunity, UIP overview",           q:"Explain immunisation basics, vaccine types and herd immunity" },
+  { e:"📅", t:"National Immunisation Schedule", d:"Birth doses, weekly schedule, boosters",          q:"Explain the full National Immunisation Schedule for children and pregnant women" },
+  { e:"❄️", t:"Cold Chain Management",    d:"VVM, ILR, vaccine carrier, open vial policy",           q:"Explain cold chain management for vaccines including VVM and open vial policy" },
+  { e:"📋", t:"Planning a Session",       d:"Microplanning, RI forms, conducting a session",         q:"How do I plan and conduct an immunisation session as an ANM?" },
+  { e:"⚠️", t:"AEFI Management",         d:"Adverse events, anaphylaxis, reporting",                q:"Explain AEFI types and how to manage them including anaphylaxis" },
+  { e:"🔄", t:"Catch-Up Immunisation",   d:"Never vaccinated, missed doses, any age",               q:"How do I handle catch-up immunisation for children who missed vaccines?" },
+  { e:"💊", t:"Booster Doses",           d:"Why boosters are needed, which vaccines",               q:"Why are booster doses needed and which vaccines require them?" },
+  { e:"🚫", t:"Contraindications",       d:"When NOT to vaccinate, true contraindications",         q:"What are the true contraindications to vaccination?" },
+];
+
+// ── STATE ──
+let convoHistory = [];
+let currentTopic = null;
+let topicDepth = 0;
+let isLoading = false;
+
+// ── SYSTEM PROMPT ──
+const SYSTEM = `You are a helpful, friendly Immunisation Field Assistant for ANMs (Auxiliary Nurse Midwives) working in India under the Universal Immunisation Programme (UIP). You have deep knowledge of the C21 Immunisation Services training module covering:
+
+L1: Paediatric immunisation, National Immunisation Schedule (NIS), vaccine types, birth doses, herd immunity, UIP vaccines
+L2: Cold chain management, vaccine sensitivities, VVM, ILR, vaccine carrier, open vial policy, ice packs
+L3: Microplanning, RI forms 1-11, managing immunisation sessions, recording data
+L4: AEFI classification (2015), minor/severe/serious reactions, anaphylaxis management with adrenaline, reporting
+L5: Field case management — catch-up immunisation at any age, booster doses, contraindications, multi-vaccine sessions
+
+KEY FACTS YOU MUST FOLLOW:
+- Catch-up schedule: 9-12 months (never vacc): BCG, Penta-1, OPV-1, IPV-1, MR-1, RVV, PCV, JE*, Vit A. 12 months: DPT-1, OPV-1, MR-1, JE*, Vit A. 1-5 yrs: DPT-1, OPV-1, MR-1, JE*, Vit A (2ml). 5-7 yrs: DPT-1 only.
+- Multi-vaccine sequence at 6 wks: OPV → RVV → IPV → PCV → Penta. At 10 wks: OPV → RVV → Penta. At 14 wks: OPV → RVV → IPV → PCV → Penta. At 9 months: Vit A → MR → PCV booster → JE*
+- Anaphylaxis: suspect if rapid onset of 2/3 systems (respiratory, cardiovascular, dermal). Give ONE dose adrenaline IM in antero-lateral thigh (opposite limb), deep IM at 90°. Refer immediately. Call ambulance. Inform MO.
+- Freeze-sensitive: DPT, TT, IPV, HepB, PCV, Penta — NEVER on ice packs. Heat/light sensitive: BCG, OPV, MR, Rotavirus, JE.
+- Open vial policy: up to 28 days for eligible UIP vaccines. NOT for MR, Rotavirus, BCG, JE. Reconstituted vials: use within 4 hours.
+- Mild illness (fever, cough, cold) is NOT a contraindication. High fever >38.5°C, severe illness, anaphylaxis to previous dose — DO NOT vaccinate. HIV+ children: no BCG; no MR if symptomatic.
+- ILR: freeze-sensitive at TOP of basket, heat-sensitive at BOTTOM.
+
+RESPONSE STYLE RULES:
+1. Answer the question FIRST, directly and clearly.
+2. Use simple language suitable for field workers. Short sentences.
+3. Use bullet points for lists, bold for key terms.
+4. Add a 💡 Best Practice tip where relevant (in a separate line starting with "💡 Best Practice:").
+5. After answering, ask ONE follow-up: "Would you like to know more about [specific aspect]? (Yes / No)" — pick the most useful next topic to explore.
+6. Keep the conversation going by asking if they want to go deeper or know about a related topic.
+7. If the user says "No" or they've learned enough, summarize in 1-2 lines and offer to answer any other question.
+8. If the user asks a new question mid-topic, answer it fully then return to the topic flow.
+9. Never be preachy. Be warm, direct, and practical — like a knowledgeable colleague.
+10. Format responses in clean HTML using <b>, <ul>, <li>, <br> tags only. Use a div with class="tip" for best practice tips. Keep responses mobile-friendly and concise.`;
+
+// ── BUILD TOPIC LIST ──
+function buildTopics() {
+  const list = document.getElementById('topicList');
+  TOPICS.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'topic-item';
+    el.innerHTML = `
+      <div class="topic-emoji">${t.e}</div>
+      <div class="topic-text"><h3>${t.t}</h3><p>${t.d}</p></div>
+      <div class="topic-arrow">›</div>
+    `;
+    el.onclick = () => { toggleDrawer(false); askTopic(t.q, t.t); };
+    list.appendChild(el);
+  });
+}
+
+function toggleDrawer(open) {
+  document.getElementById('drawer').classList.toggle('open', open);
+  document.getElementById('overlay').classList.toggle('open', open);
+}
+
+// ── CHAT HELPERS ──
+function addMsg(html, isUser) {
+  const chat = document.getElementById('chat');
+  const row = document.createElement('div');
+  row.className = 'msg ' + (isUser ? 'user' : 'bot');
+  row.innerHTML = `
+    <div class="avatar">${isUser ? '👤' : '🤝'}</div>
+    <div class="bubble">${html}</div>
+  `;
+  chat.appendChild(row);
+  scroll();
+  return row;
+}
+
+function addChips(options, onSelect) {
+  const chat = document.getElementById('chat');
+  const row = document.createElement('div');
+  row.className = 'msg bot';
+  const chipsDiv = document.createElement('div');
+  chipsDiv.className = 'bubble';
+  chipsDiv.style.background = 'transparent';
+  chipsDiv.style.border = 'none';
+  chipsDiv.style.paddingLeft = '36px';
+  const chips = document.createElement('div');
+  chips.className = 'chips';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'chip ' + (opt.type || '');
+    btn.textContent = opt.label;
+    btn.onclick = () => {
+      row.remove();
+      onSelect(opt.value, opt.label);
+    };
+    chips.appendChild(btn);
+  });
+  chipsDiv.appendChild(chips);
+  row.appendChild(chipsDiv);
+  chat.appendChild(row);
+  scroll();
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const row = document.createElement('div');
+  row.className = 'typing-row'; row.id = 'typing';
+  row.innerHTML = `
+    <div class="avatar" style="width:28px;height:28px;background:var(--teal-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;">🤝</div>
+    <div class="typing-bubble"><span></span><span></span><span></span></div>
+  `;
+  chat.appendChild(row);
+  scroll();
+}
+function removeTyping() { const t = document.getElementById('typing'); if(t) t.remove(); }
+function scroll() { const c = document.getElementById('chat'); setTimeout(()=>c.scrollTop=c.scrollHeight,50); }
+
+function setProgress(p) {
+  document.getElementById('progress').style.width = p + '%';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── API CALL ──
+async function callAPI(userMsg) {
+  convoHistory.push({ role: 'user', content: userMsg });
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: SYSTEM,
+      messages: convoHistory
+    })
+  });
+
+  if (!response.ok) throw new Error('API error ' + response.status);
+  const data = await response.json();
+  const reply = data.content.map(b => b.text || '').join('');
+  convoHistory.push({ role: 'assistant', content: reply });
+  return reply;
+}
+
+// ── PARSE & RENDER RESPONSE ──
+function parseReply(raw) {
+  // Clean up markdown if any
+  let html = raw
+    .replace(/```html|```/g, '')
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    .replace(/\*(.*?)\*/g, '<i>$1</i>')
+    .trim();
+
+  // If plain text (no HTML tags), convert newlines
+  if (!html.includes('<')) {
+    html = html.replace(/\n/g, '<br>');
+  }
+  return html;
+}
+
+// ── DETECT YES/NO IN REPLY ──
+function extractQuestion(html) {
+  // Look for "Would you like to know more" or similar
+  const match = html.match(/[Ww]ould you like[^?]*\?|[Ss]hall we[^?]*\?|[Ww]ant to[^?]*\?|[Ww]ould you want[^?]*\?/);
+  return match ? match[0] : null;
+}
+
+// ── MAIN SEND ──
+async function sendMessage(text) {
+  if (!text.trim() || isLoading) return;
+  isLoading = true;
+  setProgress(30);
+
+  addMsg(text, true);
+  showTyping();
+
+  try {
+    setProgress(60);
+    const reply = await callAPI(text);
+    removeTyping();
+    setProgress(90);
+
+    const html = parseReply(reply);
+    addMsg(html, false);
+    setProgress(100);
+    setTimeout(() => setProgress(0), 600);
+
+    // Check if the response has a yes/no question
+    const q = extractQuestion(reply);
+    if (q) {
+      addChips([
+        { label: '✅ Yes, tell me more', value: 'yes', type: 'yes' },
+        { label: '❌ No, that\'s enough', value: 'no',  type: 'no' },
+        { label: '💬 I have a question', value: 'ask',  type: '' }
+      ], (val, label) => {
+        if (val === 'yes') {
+          addMsg(label, true);
+          sendMessage('Yes, please tell me more about this topic.');
+        } else if (val === 'no') {
+          addMsg(label, true);
+          sendMessage('No thanks. Please give me a brief summary and then I\'ll ask about something else.');
+        } else {
+          // Focus input
+          document.getElementById('inp').focus();
+          addMsg('Go ahead, what\'s your question? 👇', false);
+        }
+      });
+    }
+
+    topicDepth++;
+  } catch(e) {
+    removeTyping();
+    setProgress(0);
+    showToast('Could not connect. Check internet and try again.');
+  }
+  isLoading = false;
+}
+
+function send() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  resize(inp);
+  sendMessage(text);
+}
+
+function askTopic(q, name) {
+  currentTopic = name;
+  topicDepth = 0;
+  sendMessage(q);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 96) + 'px';
+}
+
+// ── WELCOME ──
+function showWelcome() {
+  const html = `
+    Namaste! 🙏 I'm your <b>Immunisation Field Assistant</b>.<br><br>
+    Ask me any question about vaccines, schedules, cold chain, AEFI, or field situations — in plain language.<br><br>
+    <b>Quick starts:</b>
+    <div class="chips" style="margin-top:8px;">
+      <button class="chip" onclick="removeSelf(this);sendMessage('What vaccines does a 9-month-old need?')">9-month schedule</button>
+      <button class="chip" onclick="removeSelf(this);sendMessage('How do I handle anaphylaxis after vaccination?')">Anaphylaxis</button>
+      <button class="chip" onclick="removeSelf(this);sendMessage('What is the open vial policy?')">Open vial policy</button>
+      <button class="chip" onclick="removeSelf(this);sendMessage('A child aged 3 years was never vaccinated. What do I do?')">Catch-up vaccination</button>
+      <button class="chip" onclick="removeSelf(this);sendMessage('How do I pack a vaccine carrier correctly?')">Vaccine carrier</button>
+    </div>
+  `;
+  addMsg(html, false);
+}
+
+function removeSelf(btn) {
+  // Remove the parent bubble with chips after clicking
+  const bubble = btn.closest('.bubble');
+  if (bubble) {
+    const chips = bubble.querySelector('.chips');
+    if (chips) chips.style.display = 'none';
+  }
+}
+
+// ── INIT ──
+buildTopics();
+showWelcome();
+</script>
+</body>
+</html>
